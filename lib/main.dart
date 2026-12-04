@@ -10,6 +10,7 @@ import 'data/repositories/operation_repository.dart';
 import 'data/repositories/product_repository.dart';
 import 'data/repositories/sale_repository.dart';
 import 'data/repositories/wallet_repository.dart';
+import 'presentation/screens/lock_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -62,7 +63,9 @@ class FazlakaProApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
           useMaterial3: true,
         ),
-        home: const FazlakaHomePlaceholder(),
+        home: const LockScreen(
+          child: FazlakaHomePlaceholder(),
+        ),
       ),
     );
   }
