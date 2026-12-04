@@ -10,6 +10,7 @@ import 'data/repositories/operation_repository.dart';
 import 'data/repositories/product_repository.dart';
 import 'data/repositories/sale_repository.dart';
 import 'data/repositories/wallet_repository.dart';
+import 'presentation/screens/home_screen.dart';
 import 'presentation/screens/lock_screen.dart';
 
 Future<void> main() async {
@@ -64,23 +65,7 @@ class FazlakaProApp extends StatelessWidget {
           useMaterial3: true,
         ),
         home: const LockScreen(
-          child: FazlakaHomePlaceholder(),
-        ),
-      ),
-    );
-  }
-}
-
-class FazlakaHomePlaceholder extends StatelessWidget {
-  const FazlakaHomePlaceholder({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: Text(
-          'FAZLAKA PRO - جاهز لربط الشاشات',
-          textDirection: TextDirection.rtl,
+          child: HomeScreen(),
         ),
       ),
     );
