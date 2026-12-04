@@ -13,7 +13,7 @@ class PosScreen extends StatefulWidget {
 class _PosScreenState extends State<PosScreen> {
   bool _isLoading = true;
   String? _errorMessage;
-  var _products = >[];
+  List<dynamic> _products = [];
 
   @override
   void initState() {
@@ -248,7 +248,7 @@ class _PosScreenState extends State<PosScreen> {
                         padding: const EdgeInsets.all(12),
                         itemCount: _products.length,
                         itemBuilder: (context, index) {
-                          final item = _products[index];
+                          final item = _products[index] as Map<String, dynamic>;
                           final name = (item['name'] ?? '').toString();
                           final sellPrice =
                               (item['sell_price'] as num?)?.toDouble() ?? 0.0;
