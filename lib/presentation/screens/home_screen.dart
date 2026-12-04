@@ -46,11 +46,12 @@ class _HomeScreenState extends State<HomeScreen> {
       final startOfDay = DateTime(now.year, now.month, now.day);
       final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
-      final db = await context.read<DbService>().database;
+      final dbService = context.read<DbService>();
       final saleRepo = context.read<SaleRepository>();
       final expenseRepo = context.read<ExpenseRepository>();
       final cardRepo = context.read<MikrotikCardRepository>();
 
+      final db = await dbService.database;
       final todaySales = await saleRepo.getSalesByRange(
         start: startOfDay,
         end: endOfDay,
@@ -293,7 +294,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             trailing: Text(
                               op.amount.toStringAsFixed(2),
-                              style: const TextStyle(fontWeight: FontWeight.bold),
+                              style: const TextStyle(fontWeight: `FontWeight.bold`),
                             ),
                           ),
                         ),
@@ -335,9 +336,7 @@ class _StatCard extends StatelessWidget {
                   child: Text(
                     title,
                     style: Theme.of(context).textTheme.bodyMedium,
-                    overflow: TextDirection.rtl == TextDirection.rtl
-                        ? TextOverflow.ellipsis
-                        : TextOverflow.ellipsis,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 Icon(icon, color: color, size: 22),
