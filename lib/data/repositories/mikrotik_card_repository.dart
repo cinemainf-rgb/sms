@@ -100,7 +100,7 @@ class MikrotikCardRepository {
         affectsCash: true,
         isProfitable: safeProfit > 0,
         createdAt: timestamp,
-      );[span_1](start_span)[span_1](end_span)
+      );
 
       await txn.insert('operations', operation.toMap());
 
