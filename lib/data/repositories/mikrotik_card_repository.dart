@@ -1,5 +1,3 @@
-import 'package:sqflite/sqflite.dart';
-
 import '../../core/database/db_service.dart';
 import '../models/mikrotik_card.dart';
 import '../models/operation.dart';
