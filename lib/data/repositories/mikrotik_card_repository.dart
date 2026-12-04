@@ -87,7 +87,7 @@ class MikrotikCardRepository {
       final operation = Operation(
         id: operationId,
         source: OperationSource.mikrotik,
-        type: OperationType.mikrotikSale,
+        type: OperationType.mikrotikCard,
         referenceId: card.id,
         title: card.isRenewal
             ? 'تجديد باقة ميكروتك (${card.code})'
@@ -100,7 +100,7 @@ class MikrotikCardRepository {
         affectsCash: true,
         isProfitable: safeProfit > 0,
         createdAt: timestamp,
-      );
+      );[span_1](start_span)[span_1](end_span)
 
       await txn.insert('operations', operation.toMap());
 
