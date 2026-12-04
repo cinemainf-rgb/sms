@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/database/db_service.dart';
 import '../../data/models/operation.dart';
-import '../../data/repositories/debt_repository.dart';
 import '../../data/repositories/expense_repository.dart';
-import '../../data/repositories/maintenance_repository.dart';
 import '../../data/repositories/mikrotik_card_repository.dart';
-import '../../data/repositories/operation_repository.dart';
-import '../../data/repositories/product_repository.dart';
 import '../../data/repositories/sale_repository.dart';
-import '../../data/repositories/wallet_repository.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -50,12 +46,10 @@ class _HomeScreenState extends State<HomeScreen> {
       final startOfDay = DateTime(now.year, now.month, now.day);
       final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
+      final db = await context.read<DbService>().database;
       final saleRepo = context.read<SaleRepository>();
       final expenseRepo = context.read<ExpenseRepository>();
-      final debtRepo = context.read<DebtRepository>();
       final cardRepo = context.read<MikrotikCardRepository>();
-      final maintenanceRepo = context.read<MaintenanceRepository>();
-      final operationRepo = context.read<OperationRepository>();
 
       final todaySales = await saleRepo.getSalesByRange(
         start: startOfDay,
@@ -65,10 +59,25 @@ class _HomeScreenState extends State<HomeScreen> {
         start: startOfDay,
         end: endOfDay,
       );
-      final debts = await debtRepo.getAllDebts();
       final cards = await cardRepo.getCards();
-      final maintenanceOrders = await maintenanceRepo.getAllOrders();
-      final operations = await operationRepo.getRecentOperations(limit: 10);
+
+      final debtRows = await db.query(
+        'debts',
+        where: 'is_settled = ? AND remaining_amount > ?',
+        whereArgs: [0, 0.0],
+      );
+
+      final maintenanceRows = await db.query(
+        'maintenance_orders',
+        where: 'status NOT IN (?, ?)',
+        whereArgs: ['delivered', 'cancelled'],
+      );
+
+      final operationRows = await db.query(
+        'operations',
+        orderBy: 'created_at DESC',
+        limit: 10,
+      );
 
       double salesSum = 0.0;
       double profitSum = 0.0;
@@ -83,9 +92,10 @@ class _HomeScreenState extends State<HomeScreen> {
       }
 
       double openDebtsSum = 0.0;
-      for (final debt in debts) {
-        if (!debt.isSettled && debt.remainingAmount > 0) {
-          openDebtsSum += debt.remainingAmount;
+      for (final row in debtRows) {
+        final rawRemaining = row['remaining_amount'];
+        if (rawRemaining is num) {
+          openDebtsSum += rawRemaining.toDouble();
         }
       }
 
@@ -93,9 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
           .where((c) => c.status.name == 'active')
           .length;
 
-      final openMaintenance = maintenanceOrders
-          .where((m) => m.status.name != 'delivered' && m.status.name != 'cancelled')
-          .length;
+      final operations = operationRows.map(Operation.fromMap).toList();
 
       if (!mounted) return;
       setState(() {
@@ -104,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _todayExpensesTotal = expensesSum;
         _openDebtsTotal = openDebtsSum;
         _activeMikrotikCards = activeCardsCount;
-        _openMaintenanceCount = openMaintenance;
+        _openMaintenanceCount = maintenanceRows.length;
         _recentOperations = operations;
         _isLoading = false;
       });
