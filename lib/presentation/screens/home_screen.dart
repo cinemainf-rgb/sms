@@ -6,6 +6,7 @@ import '../../data/models/operation.dart';
 import '../../data/repositories/expense_repository.dart';
 import '../../data/repositories/mikrotik_card_repository.dart';
 import '../../data/repositories/sale_repository.dart';
+import 'pos_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -127,6 +128,15 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _openPosScreen() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const PosScreen()),
+    );
+    if (!mounted) return;
+    await _loadDashboardData();
+  }
+
   void _showComingSoon(String sectionName) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -244,7 +254,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         _SectionChip(
                           label: 'نقطة البيع والأصناف',
                           icon: Icons.shopping_cart,
-                          onTap: () => _showComingSoon('نقطة البيع والأصناف'),
+                          onTap: _openPosScreen,
                         ),
                         _SectionChip(
                           label: 'المحافظ والعمليات',
