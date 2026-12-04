@@ -6,6 +6,7 @@ import '../../data/models/operation.dart';
 import '../../data/repositories/expense_repository.dart';
 import '../../data/repositories/mikrotik_card_repository.dart';
 import '../../data/repositories/sale_repository.dart';
+import 'debts_expenses_screen.dart';
 import 'pos_screen.dart';
 import 'wallets_screen.dart';
 
@@ -147,6 +148,15 @@ class _HomeScreenState extends State<HomeScreen> {
     await _loadDashboardData();
   }
 
+  Future<void> _openDebtsExpensesScreen() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const DebtsExpensesScreen()),
+    );
+    if (!mounted) return;
+    await _loadDashboardData();
+  }
+
   void _showComingSoon(String sectionName) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -273,7 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         _SectionChip(
                           label: 'الديون والمصروفات',
                           icon: Icons.receipt_long,
-                          onTap: () => _showComingSoon('الديون والمصروفات'),
+                          onTap: _openDebtsExpensesScreen,
                         ),
                         _SectionChip(
                           label: 'كروت الميكروتك',
