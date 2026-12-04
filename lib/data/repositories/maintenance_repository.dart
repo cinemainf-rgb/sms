@@ -79,7 +79,7 @@ class MaintenanceRepository {
       final operation = Operation(
         id: operationId,
         source: OperationSource.maintenance,
-        type: OperationType.maintenanceIncome,
+        type: OperationType.maintenanceProfit,
         referenceId: order.id,
         title: 'صيانة (${order.deviceModel}) - ${order.customerName}',
         notes: notes ?? order.issueDescription,
