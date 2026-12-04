@@ -13,7 +13,7 @@ class PosScreen extends StatefulWidget {
 class _PosScreenState extends State<PosScreen> {
   bool _isLoading = true;
   String? _errorMessage;
-  List> _products = const [];
+  var _products = >[];
 
   @override
   void initState() {
