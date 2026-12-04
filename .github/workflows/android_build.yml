@@ -1,8 +1,8 @@
-name: Build Android APK
+name: Build FAZLAKA PRO APK
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -10,27 +10,55 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Flutter
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.35.0'
           channel: 'stable'
-          cache: true
 
-      - name: Ensure Android platform exists
+      - name: Clean old Android folder and recreate clean v2 Android platform
         run: |
-          if [ ! -d "android" ]; then
-            flutter create --platforms=android --project-name fazlaka_pro --org com.fazlaka.pro .
-          fi
+          rm -rf android
+          flutter create --platforms=android .
+
+      - name: Configure AndroidManifest permissions
+        run: |
+          python3 -c '
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              content = f.read()
+          perms = """    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+              <uses-permission android:name="android.permission.BLUETOOTH"/>
+              <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"/>
+              <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+              <uses-permission android:name="android.permission.BLUETOOTH_SCAN"/>"""
+          if "android.permission.USE_BIOMETRIC" not in content:
+              content = content.replace("<application", perms + "\n    <application", 1)
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(content)
+          '
+
+      - name: Configure MainActivity for local_auth (FlutterFragmentActivity)
+        run: |
+          python3 -c '
+          import glob
+          for path in glob.glob("android/app/src/main/**/MainActivity.*", recursive=True):
+              with open(path, "r", encoding="utf-8") as f:
+                  content = f.read()
+              content = content.replace("io.flutter.embedding.android.FlutterActivity", "io.flutter.embedding.android.FlutterFragmentActivity")
+              content = content.replace("FlutterActivity()", "FlutterFragmentActivity()")
+              content = content.replace("extends FlutterActivity", "extends FlutterFragmentActivity")
+              with open(path, "w", encoding="utf-8") as f:
+                  f.write(content)
+          '
 
       - name: Install dependencies
         run: flutter pub get
@@ -41,8 +69,8 @@ jobs:
       - name: Build APK
         run: flutter build apk --release
 
-      - name: Upload APK artifacts
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FAZLAKA-PRO-APK
+          name: fazlaka-pro-release
           path: build/app/outputs/flutter-apk/app-release.apk
