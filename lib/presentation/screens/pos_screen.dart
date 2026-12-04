@@ -117,7 +117,6 @@ class _PosScreenState extends State<PosScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('أدخل اسم الصنف وسعر بيع صحيح'),
-          textDirection: TextDirection.rtl,
         ),
       );
       return;
@@ -140,7 +139,6 @@ class _PosScreenState extends State<PosScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('خطأ أثناء حفظ الصنف: $e'),
-          textDirection: TextDirection.rtl,
         ),
       );
     }
@@ -157,7 +155,6 @@ class _PosScreenState extends State<PosScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('الكمية غير متوفرة للصنف "$name"'),
-          textDirection: TextDirection.rtl,
         ),
       );
       return;
@@ -200,7 +197,6 @@ class _PosScreenState extends State<PosScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('تم تسجيل بيع "$name" بنجاح'),
-          textDirection: TextDirection.rtl,
         ),
       );
     } catch (e) {
@@ -208,7 +204,6 @@ class _PosScreenState extends State<PosScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('تعذر إتمام البيع: $e'),
-          textDirection: TextDirection.rtl,
         ),
       );
     }
