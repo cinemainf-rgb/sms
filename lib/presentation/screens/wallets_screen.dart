@@ -23,6 +23,14 @@ class _WalletsScreenState extends State<WalletsScreen> {
     });
   }
 
+  String _walletDisplayName(Map<String, dynamic> item) {
+    final providerName = (item['provider_name'] ?? '').toString().trim();
+    if (providerName.isNotEmpty) return providerName;
+    final name = (item['name'] ?? '').toString().trim();
+    if (name.isNotEmpty) return name;
+    return 'محفظة';
+  }
+
   Future<void> _loadWallets() async {
     if (!mounted) return;
     final dbService = context.read<DbService>();
@@ -69,13 +77,16 @@ class _WalletsScreenState extends State<WalletsScreen> {
                 children: [
                   TextField(
                     controller: nameController,
-                    decoration: const InputDecoration(labelText: 'اسم المحفظة'),
+                    decoration: const InputDecoration(
+                      labelText: 'اسم المحفظة / المزود',
+                    ),
                   ),
                   TextField(
                     controller: balanceController,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(labelText: 'الرصيد الابتدائي'),
+                    decoration:
+                        const InputDecoration(labelText: 'الرصيد الابتدائي'),
                   ),
                 ],
               ),
@@ -114,6 +125,7 @@ class _WalletsScreenState extends State<WalletsScreen> {
     try {
       final db = await dbService.database;
       await db.insert('wallets', {
+        'provider_name': name,
         'name': name,
         'balance': balance,
         'created_at': DateTime.now().toIso8601String(),
@@ -131,7 +143,7 @@ class _WalletsScreenState extends State<WalletsScreen> {
 
   Future<void> _showWalletOperationDialog(Map<String, dynamic> wallet) async {
     final walletId = wallet['id'];
-    final walletName = (wallet['name'] ?? 'محفظة').toString();
+    final walletName = _walletDisplayName(wallet);
     final currentBalance = (wallet['balance'] as num?)?.toDouble() ?? 0.0;
 
     final amountController = TextEditingController();
@@ -153,7 +165,8 @@ class _WalletsScreenState extends State<WalletsScreen> {
                     children: [
                       DropdownButtonFormField<String>(
                         initialValue: selectedType,
-                        decoration: const InputDecoration(labelText: 'نوع العملية'),
+                        decoration:
+                            const InputDecoration(labelText: 'نوع العملية'),
                         items: const [
                           DropdownMenuItem(
                             value: 'deposit',
@@ -180,7 +193,8 @@ class _WalletsScreenState extends State<WalletsScreen> {
                       ),
                       TextField(
                         controller: notesController,
-                        decoration: const InputDecoration(labelText: 'ملاحظات (اختياري)'),
+                        decoration: const InputDecoration(
+                            labelText: 'ملاحظات (اختياري)'),
                       ),
                     ],
                   ),
@@ -217,7 +231,8 @@ class _WalletsScreenState extends State<WalletsScreen> {
     }
 
     final isDeposit = selectedType == 'deposit';
-    final newBalance = isDeposit ? currentBalance + amount : currentBalance - amount;
+    final newBalance =
+        isDeposit ? currentBalance + amount : currentBalance - amount;
     final opLabel = isDeposit ? 'إيداع محفظة' : 'سحب محفظة';
     final nowIso = DateTime.now().toIso8601String();
 
@@ -246,7 +261,8 @@ class _WalletsScreenState extends State<WalletsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('تم تسجيل $opLabel بمبلغ ${amount.toStringAsFixed(2)}'),
+          content:
+              Text('تم تسجيل $opLabel بمبلغ ${amount.toStringAsFixed(2)}'),
         ),
       );
     } catch (e) {
@@ -290,14 +306,15 @@ class _WalletsScreenState extends State<WalletsScreen> {
                   )
                 : _wallets.isEmpty
                     ? const Center(
-                        child: Text('لا توجد محافظ بعد. اضغط على "محفظة جديدة".'),
+                        child:
+                            Text('لا توجد محافظ بعد. اضغط على "محفظة جديدة".'),
                       )
                     : ListView.builder(
                         padding: const EdgeInsets.all(12),
                         itemCount: _wallets.length,
                         itemBuilder: (context, index) {
                           final item = _wallets[index] as Map<String, dynamic>;
-                          final name = (item['name'] ?? '').toString();
+                          final name = _walletDisplayName(item);
                           final balance =
                               (item['balance'] as num?)?.toDouble() ?? 0.0;
 
@@ -307,13 +324,15 @@ class _WalletsScreenState extends State<WalletsScreen> {
                               leading: const Icon(Icons.wallet),
                               title: Text(
                                 name,
-                                style: const TextStyle(fontWeight: FontWeight.bold),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold),
                               ),
                               subtitle: Text(
                                 'الرصيد الحالي: ${balance.toStringAsFixed(2)}',
                               ),
                               trailing: ElevatedButton(
-                                onPressed: () => _showWalletOperationDialog(item),
+                                onPressed: () =>
+                                    _showWalletOperationDialog(item),
                                 child: const Text('عملية'),
                               ),
                             ),
