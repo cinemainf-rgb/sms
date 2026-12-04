@@ -75,12 +75,14 @@ class _PosScreenState extends State<PosScreen> {
                   ),
                   TextField(
                     controller: priceController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
                     decoration: const InputDecoration(labelText: 'سعر البيع'),
                   ),
                   TextField(
                     controller: costController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
                     decoration: const InputDecoration(labelText: 'سعر التكلفة'),
                   ),
                   TextField(
