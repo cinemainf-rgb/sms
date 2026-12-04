@@ -7,6 +7,7 @@ import '../../data/repositories/expense_repository.dart';
 import '../../data/repositories/mikrotik_card_repository.dart';
 import '../../data/repositories/sale_repository.dart';
 import 'pos_screen.dart';
+import 'wallets_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -137,12 +138,20 @@ class _HomeScreenState extends State<HomeScreen> {
     await _loadDashboardData();
   }
 
+  Future<void> _openWalletsScreen() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const WalletsScreen()),
+    );
+    if (!mounted) return;
+    await _loadDashboardData();
+  }
+
   void _showComingSoon(String sectionName) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           'شاشة "$sectionName" جاهزة للربط في الخطوة القادمة',
-          textDirection: TextDirection.rtl,
         ),
       ),
     );
@@ -259,7 +268,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         _SectionChip(
                           label: 'المحافظ والعمليات',
                           icon: Icons.swap_horiz,
-                          onTap: () => _showComingSoon('المحافظ والعمليات'),
+                          onTap: _openWalletsScreen,
                         ),
                         _SectionChip(
                           label: 'الديون والمصروفات',
