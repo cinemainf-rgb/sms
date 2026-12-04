@@ -335,7 +335,9 @@ class _StatCard extends StatelessWidget {
                   child: Text(
                     title,
                     style: Theme.of(context).textTheme.bodyMedium,
-                    overflow: TextOverflow.ellipsis,
+                    overflow: TextDirection.rtl == TextDirection.rtl
+                        ? TextOverflow.ellipsis
+                        : TextOverflow.ellipsis,
                   ),
                 ),
                 Icon(icon, color: color, size: 22),
